@@ -1,89 +1,84 @@
-# 📝 Text Summarizer with DistilBART
+# DistilBART Text Summarizer + BERT-NER
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python&logoColor=white)
-![Hugging Face](https://img.shields.io/badge/Hugging%20Face-Transformers-yellow?style=for-the-badge&logo=huggingface&logoColor=black)
-![Gradio](https://img.shields.io/badge/Gradio-UI-orange?style=for-the-badge&logo=gradio&logoColor=white)
+A lightweight, modular Python application for abstractive text summarization using `sshleifer/distilbart-cnn-12-6`, paired with optional Named Entity Recognition (NER) highlighting via `dslim/bert-base-NER`.
 
-A fast, **local text summarization application** that generates concise summaries from long articles or documents using a pretrained abstractive model.
+## Key Features
 
-Built with Python, **DistilBART**, and **Gradio** for a clean, split-view browser interface.
+- **Unified Gradio UI & CLI**: Run either the interactive web app (`python app.py` / `text-summarizer`) or headless CLI summarization (`text-summarizer --text "..."`).
+- **Lazy Model Loading & Auto Device Detection**: Models load on first inference instead of import time, automatically selecting `cuda`, `mps`, or `cpu`.
+- **Safe Input Validation & Long-Text Chunking**: Trims input before enforcing minimum length, validates `min_length < max_length`, passes `truncation=True`, and splits long articles into sentence-aware chunks to avoid DistilBART's 1,024-token ceiling.
+- **Lossless NER Span Stitching**: Sorts entity spans and skips overlapping ranges so Gradio `HighlightedText` output always reconstructs the summary text verbatim.
 
----
+## Demo
 
-## 🖼️ App Demo Screenshot
+### Summarization View
+![Text Summarizer Demo](demo.png)
 
-![App Demo Interface](demo.png)
+### Summarization + BERT-NER View
+![Text Summarizer with NER Demo](docs/demo-ner.png)
 
----
+## Installation
 
-## ✨ Features
-
-* **100% Offline:** Runs entirely on your machine after the initial model download.
-* **No API Keys:** No Hugging Face token or external APIs required.
-* **Split-View Interface:** Compare original text and generated summary side-by-side.
-* **Customizable Output:** Control minimum and maximum summary length via sliders.
-* **Deterministic Results:** Uses optimized decoding (`do_sample=False`) for consistent summaries.
-
----
-
-## 🛠️ Tech Stack
-
-* **UI:** Gradio
-* **Model:** [`sshleifer/distilbart-cnn-12-6`](https://huggingface.co/sshleifer/distilbart-cnn-12-6)
-* **Task:** Abstractive Text Summarization
-* **Framework:** PyTorch + Transformers
-
----
-
-## 📦 Installation
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/arman1o1/text-summarizer-distilbart.git
-cd text-summarizer-distilbart
-````
-
-### 2. Install Dependencies
-
-It is recommended to use a virtual environment.
+Requires Python 3.10+. Using [`uv`](https://docs.astral.sh/uv/) (recommended):
 
 ```bash
-pip install -r requirements.txt
+uv venv
+uv pip install -e ".[app]"
 ```
 
----
+For local development and testing (CPU-only, no PyTorch/Gradio download required):
 
-## ▶️ Usage
+```bash
+uv venv
+uv pip install -e ".[dev]"
+```
 
-Run the application locally:
+## Usage
+
+### Launch the Gradio Web App
 
 ```bash
 python app.py
+# or via the installed console script:
+text-summarizer --host 127.0.0.1 --port 7860
 ```
 
-On first run, the model weights will be downloaded automatically (approximately 1–2 minutes on CPU).
+### Headless CLI Summarization
 
-Once ready, the terminal will display a local URL:
+```bash
+text-summarizer \
+  --text "Paste your article here (at least 50 characters)..." \
+  --min-length 30 \
+  --max-length 120 \
+  --ner
+```
+
+Run `text-summarizer --help` to see all options (`--model-id`, `--ner-model-id`, `--device`, `--share`, etc.).
+
+## Project Structure
 
 ```text
-Running on local URL: http://127.0.0.1:7860
+├── app.py                        # Thin root launcher (python app.py)
+├── pyproject.toml                # Packaging, [app]/[dev] extras, Ruff & pytest config
+├── demo.png                      # Summarizer UI screenshot
+├── docs/demo-ner.png             # Summarizer + NER screenshot
+├── src/text_summarizer/
+│   ├── config.py                 # SummarizerConfig & CUDA/MPS/CPU device detection
+│   ├── formatting.py             # Validation, chunking, lossless NER span stitching
+│   ├── engine.py                 # Lazy SummarizerEngine & SummaryResult
+│   ├── ui.py                     # Unified Gradio Blocks UI
+│   └── cli.py                    # CLI entrypoint
+└── tests/                        # Fast CPU-only pytest suite
 ```
 
-Open the link in your browser to start summarizing text.
+## Development & Quality Checks
 
----
+```bash
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync pytest -v
+```
 
-## ⚙️ Technical Details
+## License
 
-* **Model:** [sshleifer/distilbart-cnn-12-6](https://huggingface.co/sshleifer/distilbart-cnn-12-6)
-* **Inference:** Uses the Hugging Face `pipeline` API
-* **Decoding:** Deterministic beam search (`do_sample=False`)
-* **Caching:** Model weights are cached locally after first download
-
----
-
-## 📄 License
-
-The application code in this repository is licensed under the **MIT License**.
-
-The model used (`distilbart-cnn-12-6`) is licensed under **Apache 2.0**.
+MIT License. See [LICENSE](LICENSE) for details.

@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "text-summarizer-distilbart"
+version = "0.2.0"
+description = "DistilBART text summarizer with optional BERT Named Entity Recognition and a unified Gradio + CLI interface."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/arman1o1/text-summarizer-distilbart"
+Repository = "https://github.com/arman1o1/text-summarizer-distilbart"
+Issues = "https://github.com/arman1o1/text-summarizer-distilbart/issues"
+
+[project.optional-dependencies]
+app = [
+    "gradio>=4.0.0",
+    "transformers>=4.36.0",
+    "torch>=2.1.0",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+text-summarizer = "text_summarizer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
